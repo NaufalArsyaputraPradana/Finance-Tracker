@@ -62,7 +62,7 @@ export default function Assistant() {
   };
 
   return (
-    <div className="h-[calc(100vh-8rem)] flex flex-col relative rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-900/50 backdrop-blur-xl shadow-sm">
+    <div className="h-[calc(100dvh-7rem)] md:h-[calc(100vh-5rem)] flex flex-col relative rounded-2xl sm:rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-900/50 backdrop-blur-xl shadow-sm">
       {/* Ornaments */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-400/10 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-400/10 dark:bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>

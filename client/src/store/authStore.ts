@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import api from '../services/api';
 
 interface User {
@@ -17,21 +18,36 @@ interface AuthState {
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  accessToken: null,
-  isAuthenticated: false,
-  setAuth: (user, token) => {
-    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    set({ user, accessToken: token, isAuthenticated: true });
-  },
-  logout: async () => {
-    try {
-      await api.post('/auth/logout');
-    } catch (e) {
-      console.error('Logout error', e);
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      accessToken: null,
+      isAuthenticated: false,
+
+      setAuth: (user, token) => {
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        set({ user, accessToken: token, isAuthenticated: true });
+      },
+
+      logout: async () => {
+        try {
+          await api.post('/auth/logout');
+        } catch {
+          // ignore logout errors
+        }
+        delete api.defaults.headers.common['Authorization'];
+        set({ user: null, accessToken: null, isAuthenticated: false });
+      },
+    }),
+    {
+      name: 'fintrack-auth',
+      // Restore the axios header on hydration
+      onRehydrateStorage: () => (state) => {
+        if (state?.accessToken) {
+          api.defaults.headers.common['Authorization'] = `Bearer ${state.accessToken}`;
+        }
+      },
     }
-    delete api.defaults.headers.common['Authorization'];
-    set({ user: null, accessToken: null, isAuthenticated: false });
-  },
-}));
+  )
+);

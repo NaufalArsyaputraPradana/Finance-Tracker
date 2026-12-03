@@ -3,29 +3,42 @@ import { Toaster } from 'react-hot-toast';
 import { useEffect } from 'react';
 import { useThemeStore } from './store/themeStore';
 import AnimatedRoutes from './components/AnimatedRoutes';
-import PromoPopups from './components/ui/PromoPopups';
-import GoogleTranslate from './components/ui/GoogleTranslate';
 
 function App() {
   const theme = useThemeStore((state) => state.theme);
 
   useEffect(() => {
     const root = document.documentElement;
-    const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const applyTheme = () => {
+      const isDark =
+        theme === 'dark' ||
+        (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.classList.toggle('dark', isDark);
+    };
 
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    applyTheme();
+
+    // Listen for system theme changes when in "system" mode
+    if (theme === 'system') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      mq.addEventListener('change', applyTheme);
+      return () => mq.removeEventListener('change', applyTheme);
     }
   }, [theme]);
 
   return (
     <Router>
       <AnimatedRoutes />
-      <PromoPopups />
-      <GoogleTranslate />
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            borderRadius: '12px',
+            fontSize: '14px',
+          },
+        }}
+      />
     </Router>
   );
 }
